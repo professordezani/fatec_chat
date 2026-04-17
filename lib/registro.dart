@@ -1,7 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class RegistroPage extends StatelessWidget {
-  Future onRegister(BuildContext context) async {}
+  final txtNome = TextEditingController();
+  final txtEmail = TextEditingController();
+  final txtSenha = TextEditingController();
+
+  Future onRegister(BuildContext context) async {
+    try {
+      var credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: txtEmail.text,
+            password: txtSenha.text,
+          );
+
+      credential.user?.updateDisplayName(txtNome.text);
+
+      Navigator.of(context)
+        ..pop()
+        ..pushReplacementNamed('/chat');
+    } on FirebaseAuthException catch (ex) {
+      final snackBar = SnackBar(
+        content: Text(ex.message!),
+        backgroundColor: Colors.red,
+        behavior: SnackBarBehavior.floating,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,6 +39,7 @@ class RegistroPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             TextField(
+              controller: txtNome,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: "Nome",
@@ -20,6 +47,7 @@ class RegistroPage extends StatelessWidget {
               ),
             ),
             TextField(
+              controller: txtEmail,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: "E-mail",
@@ -27,6 +55,7 @@ class RegistroPage extends StatelessWidget {
               ),
             ),
             TextField(
+              controller: txtSenha,
               obscureText: true,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
@@ -42,7 +71,10 @@ class RegistroPage extends StatelessWidget {
               onPressed: () => onRegister(context),
               child: Text("Registrar"),
             ),
-            TextButton(onPressed: () {}, child: Text("Voltar")),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text("Voltar"),
+            ),
           ],
         ),
       ),

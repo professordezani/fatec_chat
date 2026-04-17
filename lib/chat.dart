@@ -10,7 +10,7 @@ class ChatPage extends StatelessWidget {
         title: Text("Chat"),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
             icon: Icon(Icons.logout_outlined)
           ),
         ],

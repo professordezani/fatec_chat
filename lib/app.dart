@@ -10,7 +10,12 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginPage(),
+      routes: {
+        "/login": (context) => LoginPage(),
+        "/registro": (context) => RegistroPage(),
+        "/chat": (context) => ChatPage(),
+      },
+      initialRoute: "/login",
     );
   }
 }
