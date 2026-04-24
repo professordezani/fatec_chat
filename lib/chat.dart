@@ -14,6 +14,7 @@ class ChatPage extends StatelessWidget {
       "uid": user!.uid,
       "username": user!.displayName,
       "timestamp": FieldValue.serverTimestamp(),
+      "read": true,
     });
 
     txtMessage.clear();
@@ -37,18 +38,33 @@ class ChatPage extends StatelessWidget {
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: chats.orderBy('timestamp').snapshots(),
               builder: (_, snapshot) {
+                if (snapshot.hasError) 
+                  return Text(snapshot.error.toString());
+
                 if (!snapshot.hasData) return Text("Loading...");
 
                 final docs = snapshot.data!.docs;
 
                 return ListView(
                   children: [
-                    for(var doc in docs)
-                    ListTile(
-                      leading: CircleAvatar(),
-                      title: Text(doc['username'] ?? 'User'),
-                      subtitle: Text(doc['message']),
-                    ),
+                    for (var doc in docs)
+                      Dismissible(
+                        key: Key(doc.id),
+                        confirmDismiss: (_) async => user!.uid == doc['uid'],
+                        onDismissed: (_) => doc.reference.delete(),
+                        background: Container(color: Colors.red),
+                        child: ListTile(
+                          onLongPress: () {
+                            doc.reference.update({"read": !doc['read']});
+                          },
+                          leading: CircleAvatar(),
+                          title: Text(doc['username'] ?? 'User'),
+                          subtitle: Text(doc['message']),
+                          trailing: doc['read'] == false
+                              ? Icon(Icons.check)
+                              : SizedBox(width:1),
+                        ),
+                      ),
                   ],
                 );
               },
