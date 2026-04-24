@@ -14,7 +14,7 @@ class RegistroPage extends StatelessWidget {
             password: txtSenha.text,
           );
 
-      credential.user?.updateDisplayName(txtNome.text);
+      await credential.user!.updateDisplayName(txtNome.text);
 
       Navigator.of(context)
         ..pop()

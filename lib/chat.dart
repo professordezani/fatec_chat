@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ChatPage extends StatelessWidget {
-  Future onSendMessage() async {}
+  final TextEditingController txtMessage = TextEditingController();
+
+  final chats = FirebaseFirestore.instance.collection('chat');
+  final user = FirebaseAuth.instance.currentUser;
+
+  Future onSendMessage() async {
+    await chats.add({
+      "message": txtMessage.text,
+      "uid": user!.uid,
+      "username": user!.displayName,
+      "timestamp": FieldValue.serverTimestamp(),
+    });
+
+    txtMessage.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,21 +27,31 @@ class ChatPage extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
-            icon: Icon(Icons.logout_outlined)
+            icon: Icon(Icons.logout_outlined),
           ),
         ],
       ),
       body: Column(
         children: [
           Expanded(
-            child: ListView(
-              children: [
-                ListTile(
-                  leading: CircleAvatar(),
-                  title: Text("Usuário"),
-                  subtitle: Text("Mensagem"),
-                ),
-              ],
+            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: chats.orderBy('timestamp').snapshots(),
+              builder: (_, snapshot) {
+                if (!snapshot.hasData) return Text("Loading...");
+
+                final docs = snapshot.data!.docs;
+
+                return ListView(
+                  children: [
+                    for(var doc in docs)
+                    ListTile(
+                      leading: CircleAvatar(),
+                      title: Text(doc['username'] ?? 'User'),
+                      subtitle: Text(doc['message']),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           Container(
@@ -41,6 +67,7 @@ class ChatPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: TextField(
+                      controller: txtMessage,
                       decoration: InputDecoration(
                         hintText: "Digite uma mensagem...",
                         border: InputBorder.none,
